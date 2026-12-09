@@ -1,5 +1,82 @@
 [
   {
+    "version": "270644",
+    "binary": "Contents/Resources/wechat.dylib",
+    "targets": [
+      {
+        "identifier": "multiInstance",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "21bd40",
+            "asm": "20008052C0035FD6",
+            "expected": "FF0306D1FC6F14A9"
+          }
+        ]
+      }
+    ],
+    "defaultMode": "tip",
+    "modes": {
+      "tip": [
+        {
+          "identifier": "revoke-keeptip",
+          "entries": [
+            {
+              "arch": "arm64",
+              "addr": "4229b10",
+              "asm": "60060034",
+              "expected": "33000014"
+            },
+            {
+              "arch": "arm64",
+              "addr": "4229ee8",
+              "asm": "7FE600F9",
+              "expected": "60E600F9"
+            }
+          ]
+        }
+      ],
+      "silent": [
+        {
+          "identifier": "revoke",
+          "entries": [
+            {
+              "arch": "arm64",
+              "addr": "4229b10",
+              "asm": "33000014",
+              "expected": "60060034"
+            },
+            {
+              "arch": "arm64",
+              "addr": "4229ee8",
+              "asm": "60E600F9",
+              "expected": "7FE600F9"
+            }
+          ]
+        }
+      ],
+      "private-tip": [
+        {
+          "identifier": "revoke-keeptip",
+          "entries": [
+            {
+              "arch": "arm64",
+              "addr": "4229b10",
+              "asm": "60060034",
+              "expected": "33000014"
+            },
+            {
+              "arch": "arm64",
+              "addr": "4229ee8",
+              "asm": "7FE600F9",
+              "expected": "60E600F9"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "version": "270353",
     "binary": "Contents/Resources/wechat.dylib",
     "targets": [

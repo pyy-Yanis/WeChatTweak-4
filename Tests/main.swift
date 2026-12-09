@@ -111,10 +111,10 @@ guard allConfigs.contains(where: { $0.version == "270345" }) else {
     print("FAIL: config lacks build 270345")
     exit(1)
 }
-let legacyConfigs = allConfigs.filter { !["270091", "270135", "270345", "270348", "270353"].contains($0.version) }
+let legacyConfigs = allConfigs.filter { !["270091", "270135", "270345", "270348", "270353", "270644"].contains($0.version) }
 assert(legacyConfigs.count == 5)
 assert(legacyConfigs.allSatisfy { $0.binaryPath == "Contents/MacOS/WeChat" })
-assert(allConfigs.count == 10 && Set(allConfigs.map(\.version)).count == 10)
+assert(allConfigs.count == 11 && Set(allConfigs.map(\.version)).count == 11)
 print("PASS: fat slice isolation, malformed expected bytes, legacy configs, unique version blocks")
 
 let syntheticApp = dir.appendingPathComponent("Synthetic.app")
@@ -343,3 +343,24 @@ for (mode, parser, store, group) in [
     assert(actualMulti == latestMulti)
 }
 print("PASS: 270353 actual-offset default tip, idempotence, full silent/private-tip transitions and multi")
+
+// 4.2.1.52 uses the native missing-message fallback for both tip modes.
+let parser52 = Data([0x60, 0x06, 0, 0x34])
+let silent52 = Data([0x33, 0, 0, 0x14])
+try largeHeader.write(to: largeBinary)
+try latestFile.truncate(atOffset: 0x5000000)
+for (address, bytes) in [(UInt64(0x21bd40), Data([0xff,3,6,0xd1,0xfc,0x6f,0x14,0xa9])),
+                         (UInt64(0x4229b10), parser52), (UInt64(0x4229ee8), originalStore)] {
+    try latestFile.seek(toOffset: address)
+    try latestFile.write(contentsOf: bytes)
+}
+for mode in [nil, "tip", "silent", "private-tip", "silent", "tip"] {
+    try Patcher.patch(binary: largeBinary, config: configuration("270644", mode))
+    let parser = try readAt(latestFile, 0x4229b10, 4)
+    let store = try readAt(latestFile, 0x4229ee8, 4)
+    let multi = try readAt(latestFile, 0x21bd40, 8)
+    assert(parser == (mode == "silent" ? silent52 : parser52))
+    assert(store == (mode == "silent" ? originalStore : zeroStore))
+    assert(multi == latestMulti)
+}
+print("PASS: 270644 default tip, repeat application, mode transitions and multi")
