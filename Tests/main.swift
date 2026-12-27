@@ -111,10 +111,10 @@ guard allConfigs.contains(where: { $0.version == "270345" }) else {
     print("FAIL: config lacks build 270345")
     exit(1)
 }
-let legacyConfigs = allConfigs.filter { !["270091", "270135", "270345", "270348", "270353", "270644", "270688", "270852"].contains($0.version) }
+let legacyConfigs = allConfigs.filter { !["270091", "270135", "270345", "270348", "270353", "270644", "270688", "270852", "270861"].contains($0.version) }
 assert(legacyConfigs.count == 5)
 assert(legacyConfigs.allSatisfy { $0.binaryPath == "Contents/MacOS/WeChat" })
-assert(allConfigs.count == 13 && Set(allConfigs.map(\.version)).count == 13)
+assert(allConfigs.count == 14 && Set(allConfigs.map(\.version)).count == 14)
 print("PASS: fat slice isolation, malformed expected bytes, legacy configs, unique version blocks")
 
 let syntheticApp = dir.appendingPathComponent("Synthetic.app")
@@ -350,7 +350,8 @@ let silent52 = Data([0x33, 0, 0, 0x14])
 let nativeTipBuilds: [(String, UInt64, UInt64, UInt64)] = [
     ("270644", 0x21bd40, 0x4229b10, 0x4229ee8),
     ("270688", 0x21dec0, 0x4248fd0, 0x42493a8),
-    ("270852", 0x223834, 0x438c838, 0x438cc10)
+    ("270852", 0x223834, 0x438c838, 0x438cc10),
+    ("270861", 0x249374, 0x48c1ab8, 0x48c1e90)
 ]
 for (build, multiAddress, parserAddress, storeAddress) in nativeTipBuilds {
     try largeHeader.write(to: largeBinary)
